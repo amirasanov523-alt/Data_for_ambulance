@@ -1,0 +1,57 @@
+[
+  {
+    "edge_id": 1,
+    "traffic_speed_kmh": 7,
+    "severity": "high"
+  },
+  {
+    "edge_id": 4,
+    "traffic_speed_kmh": 9,
+    "severity": "medium"
+  },
+  {
+    "edge_id": 10,
+    "traffic_speed_kmh": 6,
+    "severity": "high"
+  },
+  {
+    "edge_id": 15,
+    "traffic_speed_kmh": 8,
+    "severity": "medium"
+  },
+  {
+    "edge_id": 20,
+    "traffic_speed_kmh": 5,
+    "severity": "high"
+  },
+  {
+    "edge_id": 25,
+    "traffic_speed_kmh": 10,
+    "severity": "medium"
+  },
+  {
+    "edge_id": 30,
+    "traffic_speed_kmh": 6,
+    "severity": "high"
+  },
+  {
+    "edge_id": 35,
+    "traffic_speed_kmh": 9,
+    "severity": "medium"
+  },
+  {
+    "edge_id": 40,
+    "traffic_speed_kmh": 7,
+    "severity": "medium"
+  },
+  {
+    "edge_id": 45,
+    "traffic_speed_kmh": 5,
+    "severity": "high"
+  },
+  {
+    "edge_id": 50,
+    "traffic_speed_kmh": 8,
+    "severity": "medium"
+  }
+]

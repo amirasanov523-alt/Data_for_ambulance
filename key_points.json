@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Point_1_hospital",
+    "lat": 42.871234,
+    "lon": 74.601234,
+    "type": "hospital"
+  },
+  {
+    "name": "Point_2_ambulance_station",
+    "lat": 42.865123,
+    "lon": 74.585123,
+    "type": "ambulance_station"
+  },
+  {
+    "name": "Point_3_hospital",
+    "lat": 42.878901,
+    "lon": 74.618901,
+    "type": "hospital"
+  },
+  {
+    "name": "Point_4_call_point",
+    "lat": 42.873456,
+    "lon": 74.613456,
+    "type": "call_point"
+  },
+  {
+    "name": "Point_5_call_point",
+    "lat": 42.867123,
+    "lon": 74.586123,
+    "type": "call_point"
+  },
+  {
+    "name": "Point_6_call_point",
+    "lat": 42.875901,
+    "lon": 74.594901,
+    "type": "call_point"
+  }
+]

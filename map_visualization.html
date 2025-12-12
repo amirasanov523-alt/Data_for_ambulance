@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bishkek Traffic Simulation Data</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+     crossorigin=""/>
+    
+    <style>
+        body { margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        #map { height: 100vh; width: 100%; }
+        .legend {
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+            border-radius: 5px;
+            position: absolute;
+            bottom: 30px;
+            right: 10px;
+            z-index: 1000;
+            line-height: 1.5;
+        }
+        .legend i {
+            width: 18px;
+            height: 18px;
+            float: left;
+            margin-right: 8px;
+            opacity: 0.7;
+        }
+        .info-panel {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: white;
+            padding: 10px;
+            z-index: 1000;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            max-width: 300px;
+        }
+        h1 { margin: 0 0 10px 0; font-size: 1.2em; }
+    </style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<div class="info-panel">
+    <h1>Bishkek Traffic Simulation</h1>
+    <p>Bounding Box: Ibraimova-Chuy-Moskovskaya-Isanova</p>
+    <div id="stats"></div>
+</div>
+
+<div class="legend">
+    <h4>Legend</h4>
+    <div><i style="background: red; border: 2px solid #333;"></i> Primary Road</div>
+    <div><i style="background: orange; border: 2px solid #333;"></i> Secondary Road</div>
+    <div><i style="background:  #999; border: 2px solid #333;"></i> Residential Road</div>
+    <div><i style="background: #ff0000; box-shadow: 0 0 5px red;"></i> Traffic Jam (High)</div>
+    <div><i style="background: #ffaa00; box-shadow: 0 0 5px orange;"></i> Traffic Jam (Medium)</div>
+    <div><i style="background: blue; border-radius: 50%;"></i> Hospital</div>
+    <div><i style="background: green; border-radius: 50%;"></i> Ambulance Station</div>
+    <div><i style="background: purple; border-radius: 50%;"></i> Call Point</div>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+     crossorigin=""></script>
+
+<script>
+    // =========================================================================
+    // EMBEDDED DATA START
+    // =========================================================================
+    
+    const nodesData = [
+  { "id": 1, "lat": 42.871234, "lon": 74.601234 },
+  { "id": 2, "lat": 42.872345, "lon": 74.602345 },
+  { "id": 3, "lat": 42.873456, "lon": 74.603456 },
+  { "id": 4, "lat": 42.874567, "lon": 74.604567 },
+  { "id": 5, "lat": 42.875678, "lon": 74.605678 },
+  { "id": 6, "lat": 42.876789, "lon": 74.606789 },
+  { "id": 7, "lat": 42.877890, "lon": 74.607890 },
+  { "id": 8, "lat": 42.878901, "lon": 74.608901 },
+  { "id": 9, "lat": 42.879012, "lon": 74.609012 },
+  { "id": 10, "lat": 42.865123, "lon": 74.585123 },
+  { "id": 11, "lat": 42.866234, "lon": 74.586234 },
+  { "id": 12, "lat": 42.867345, "lon": 74.587345 },
+  { "id": 13, "lat": 42.868456, "lon": 74.588456 },
+  { "id": 14, "lat": 42.869567, "lon": 74.589567 },
+  { "id": 15, "lat": 42.870678, "lon": 74.590678 },
+  { "id": 16, "lat": 42.871789, "lon": 74.591789 },
+  { "id": 17, "lat": 42.872890, "lon": 74.592890 },
+  { "id": 18, "lat": 42.873901, "lon": 74.593901 },
+  { "id": 19, "lat": 42.874012, "lon": 74.594012 },
+  { "id": 20, "lat": 42.875123, "lon": 74.595123 },
+  { "id": 21, "lat": 42.876234, "lon": 74.596234 },
+  { "id": 22, "lat": 42.877345, "lon": 74.597345 },
+  { "id": 23, "lat": 42.878456, "lon": 74.598456 },
+  { "id": 24, "lat": 42.879567, "lon": 74.599567 },
+  { "id": 25, "lat": 42.870123, "lon": 74.600123 },
+  { "id": 26, "lat": 42.871234, "lon": 74.601235 },
+  { "id": 27, "lat": 42.872345, "lon": 74.602346 },
+  { "id": 28, "lat": 42.873456, "lon": 74.613456 },
+  { "id": 29, "lat": 42.874567, "lon": 74.614567 },
+  { "id": 30, "lat": 42.875678, "lon": 74.615678 },
+  { "id": 31, "lat": 42.876789, "lon": 74.616789 },
+  { "id": 32, "lat": 42.877890, "lon": 74.617890 },
+  { "id": 33, "lat": 42.878901, "lon": 74.618901 },
+  { "id": 34, "lat": 42.866012, "lon": 74.619012 },
+  { "id": 35, "lat": 42.867123, "lon": 74.586123 },
+  { "id": 36, "lat": 42.868234, "lon": 74.587234 },
+  { "id": 37, "lat": 42.869345, "lon": 74.588345 },
+  { "id": 38, "lat": 42.870456, "lon": 74.589456 },
+  { "id": 39, "lat": 42.871567, "lon": 74.590567 },
+  { "id": 40, "lat": 42.872678, "lon": 74.591678 },
+  { "id": 41, "lat": 42.873789, "lon": 74.592789 },
+  { "id": 42, "lat": 42.874890, "lon": 74.593890 },
+  { "id": 43, "lat": 42.875901, "lon": 74.594901 },
+  { "id": 44, "lat": 42.876012, "lon": 74.595012 },
+  { "id": 45, "lat": 42.877123, "lon": 74.596123 },
+  { "id": 46, "lat": 42.878234, "lon": 74.597234 },
+  { "id": 47, "lat": 42.879345, "lon": 74.598345 },
+  { "id": 48, "lat": 42.865456, "lon": 74.599456 },
+  { "id": 49, "lat": 42.866567, "lon": 74.600567 },
+  { "id": 50, "lat": 42.867678, "lon": 74.601678 },
+  { "id": 51, "lat": 42.868789, "lon": 74.602789 },
+  { "id": 52, "lat": 42.869890, "lon": 74.603890 },
+  { "id": 53, "lat": 42.870901, "lon": 74.604901 },
+  { "id": 54, "lat": 42.872012, "lon": 74.606012 },
+  { "id": 55, "lat": 42.873123, "lon": 74.607123 },
+  { "id": 56, "lat": 42.874234, "lon": 74.608234 },
+  { "id": 57, "lat": 42.875345, "lon": 74.609345 },
+  { "id": 58, "lat": 42.876456, "lon": 74.610456 },
+  { "id": 59, "lat": 42.877567, "lon": 74.611567 },
+  { "id": 60, "lat": 42.878678, "lon": 74.612678 }
+];
+
+    const edgesData = [
+  {
+    "id": 1,
+    "start_node": 1,
+    "end_node": 2,
+    "length_m": 150.5,
+    "speed_kmh": 50,
+    "road_type": "primary",
+    "geometry": [[42.871234, 74.601234], [42.872345, 74.602345]]
+  },
+  {
+    "id": 2,
+    "start_node": 2,
+    "end_node": 3,
+    "length_m": 150.5,
+    "speed_kmh": 50,
+    "road_type": "primary",
+    "geometry": [[42.872345, 74.602345], [42.873456, 74.603456]]
+  },
+  {
+    "id": 3,
+    "start_node": 3,
+    "end_node": 4,
+    "length_m": 150.5,
+    "speed_kmh": 50,
+    "road_type": "primary",
+    "geometry": [[42.873456, 74.603456], [42.874567, 74.604567]]
+  },
+  {
+    "id": 4,
+    "start_node": 4,
+    "end_node": 5,
+    "length_m": 150.5,
+    "speed_kmh": 50,
+    "road_type": "primary",
+    "geometry": [[42.874567, 74.604567], [42.875678, 74.605678]]
+  },
+  {
+    "id": 5,
+    "start_node": 5,
+    "end_node": 6,
+    "length_m": 150.5,
+    "speed_kmh": 50,
+    "road_type": "primary",
+    "geometry": [[42.875678, 74.605678], [42.876789, 74.606789]]
+  },
+  {
+    "id": 6,
+    "start_node": 6,
+    "end_node": 7,
+    "length_m": 150.5,
+    "speed_kmh": 50,
+    "road_type": "primary",
+    "geometry": [[42.876789, 74.606789], [42.877890, 74.607890]]
+  },
+  {
+    "id": 7,
+    "start_node": 7,
+    "end_node": 8,
+    "length_m": 150.5,
+    "speed_kmh": 50,
+    "road_type": "primary",
+    "geometry": [[42.877890, 74.607890], [42.878901, 74.608901]]
+  },
+  {
+    "id": 8,
+    "start_node": 8,
+    "end_node": 9,
+    "length_m": 15.0,
+    "speed_kmh": 30,
+    "road_type": "residential",
+    "geometry": [[42.878901, 74.608901], [42.879012, 74.609012]]
+  },
+  {
+    "id": 9,
+    "start_node": 10,
+    "end_node": 11,
+    "length_m": 150.0,
+    "speed_kmh": 40,
+    "road_type": "secondary",
+    "geometry": [[42.865123, 74.585123], [42.866234, 74.586234]]
+  },
+  {
+    "id": 10,
+    "start_node": 11,
+    "end_node": 12,
+    "length_m": 150.0,
+    "speed_kmh": 40,
+    "road_type": "secondary",
+    "geometry": [[42.866234, 74.586234], [42.867345, 74.587345]]
+  },
+  {
+    "id": 11,
+    "start_node": 12,
+    "end_node": 13,
+    "length_m": 150.0,
+    "speed_kmh": 40,
+    "road_type": "secondary",
+    "geometry": [[42.867345, 74.587345], [42.868456, 74.588456]]
+  },
+  {
+    "id": 12,
+    "start_node": 13,
+    "end_node": 14,
+    "length_m": 150.0,
+    "speed_kmh": 40,
+    "road_type": "secondary",
+    "geometry": [[42.868456, 74.588456], [42.869567, 74.589567]]
+  },
+  {
+    "id": 13,
+    "start_node": 14,
+    "end_node": 15,
+    "length_m": 150.0,
+    "speed_kmh": 40,
+    "road_type": "secondary",
+    "geometry": [[42.869567, 74.589567], [42.870678, 74.590678]]
+  },
+  {
+    "id": 14,
+    "start_node": 15,
+    "end_node": 16,
+    "length_m": 150.0,
+    "speed_kmh": 40,
+    "road_type": "secondary",
+    "geometry": [[42.870678, 74.590678], [42.871789, 74.591789]]
+  },
+  {
+    "id": 15,
+    "start_node": 16,
+    "end_node": 17,
+    "length_m": 150.0,
+    "speed_kmh": 40,
+    "road_type": "secondary",
+    "geometry": [[42.871789, 74.591789], [42.872890, 74.592890]]
+  },
+  {
+    "id": 16,
+    "start_node": 17,
+    "end_node": 18,
+    "length_m": 150.0,
+    "speed_kmh": 40,
+    "road_type": "secondary",
+    "geometry": [[42.872890, 74.592890], [42.873901, 74.593901]]
+  },
+  {
+    "id": 17,
+    "start_node": 18,
+    "end_node": 19,
+    "length_m": 15.0,
+    "speed_kmh": 30,
+    "road_type": "residential",
+    "geometry": [[42.873901, 74.593901], [42.874012, 74.594012]]
+  },
+  {
+    "id": 18,
+    "start_node": 20,
+    "end_node": 21,
+    "length_m": 150.0,
+    "speed_kmh": 50,
+    "road_type": "primary",
+    "geometry": [[42.875123, 74.595123], [42.876234, 74.596234]]
+  },
+  {
+    "id": 19,
+    "start_node": 21,
+    "end_node": 22,
+    "length_m": 150.0,
+    "speed_kmh": 50,
+    "road_type": "primary",
+    "geometry": [[42.876234, 74.596234], [42.877345, 74.597345]]
+  },
+  {
+    "id": 20,
+    "start_node": 22,
+    "end_node": 23,
+    "length_m": 150.0,
+    "speed_kmh": 50,
+    "road_type": "primary",
+    "geometry": [[42.877345, 74.597345], [42.878456, 74.598456]]
+  },
+  {
+    "id": 21,
+    "start_node": 23,
+    "end_node": 24,
+    "length_m": 150.0,
+    "speed_kmh": 50,
+    "road_type": "primary",
+    "geometry": [[42.878456, 74.598456], [42.879567, 74.599567]]
+  },
+  {
+    "id": 22,
+    "start_node": 25,
+    "end_node": 26,
+    "length_m": 120.0,
+    "speed_kmh": 40,
+    "road_type": "secondary",
+    "geometry": [[42.870123, 74.600123], [42.871234, 74.601235]]
+  },
+  {
+    "id": 23,
+    "start_node": 26,
+    "end_node": 27,
+    "length_m": 120.0,
+    "speed_kmh": 40,
+    "road_type": "secondary",
+    "geometry": [[42.871234, 74.601235], [42.872345, 74.602346]]
+  },
+  {
+    "id": 24,
+    "start_node": 28,
+    "end_node": 29,
+    "length_m": 150.0,
+    "speed_kmh": 30,
+    "road_type": "residential",
+    "geometry": [[42.873456, 74.613456], [42.874567, 74.614567]]
+  },
+  {
+    "id": 25,
+    "start_node": 29,
+    "end_node": 30,
+    "length_m": 150.0,
+    "speed_kmh": 30,
+    "road_type": "residential",
+    "geometry": [[42.874567, 74.614567], [42.875678, 74.615678]]
+  },
+  {
+    "id": 26,
+    "start_node": 30,
+    "end_node": 31,
+    "length_m": 150.0,
+    "speed_kmh": 30,
+    "road_type": "residential",
+    "geometry": [[42.875678, 74.615678], [42.876789, 74.616789]]
+  },
+  {
+    "id": 27,
+    "start_node": 31,
+    "end_node": 32,
+    "length_m": 150.0,
+    "speed_kmh": 30,
+    "road_type": "residential",
+    "geometry": [[42.876789, 74.616789], [42.877890, 74.617890]]
+  },
+  {
+    "id": 28,
+    "start_node": 32,
+    "end_node": 33,
+    "length_m": 150.0,
+    "speed_kmh": 30,
+    "road_type": "residential",
+    "geometry": [[42.877890, 74.617890], [42.878901, 74.618901]]
+  },
+  {
+    "id": 29,
+    "start_node": 33,
+    "end_node": 34,
+    "length_m": 1400.0,
+    "speed_kmh": 50,
+    "road_type": "primary",
+    "geometry": [[42.878901, 74.618901], [42.866012, 74.619012]]
+  },
+  {
+    "id": 30,
+    "start_node": 35,
+    "end_node": 36,
+    "length_m": 150.0,
+    "speed_kmh": 60,
+    "road_type": "primary",
+    "geometry": [[42.867123, 74.586123], [42.868234, 74.587234]]
+  },
+  {
+    "id": 31,
+    "start_node": 36,
+    "end_node": 37,
+    "length_m": 150.0,
+    "speed_kmh": 60,
+    "road_type": "primary",
+    "geometry": [[42.868234, 74.587234], [42.869345, 74.588345]]
+  },
+  {
+    "id": 32,
+    "start_node": 37,
+    "end_node": 38,
+    "length_m": 150.0,
+    "speed_kmh": 60,
+    "road_type": "primary",
+    "geometry": [[42.869345, 74.588345], [42.870456, 74.589456]]
+  },
+  {
+    "id": 33,
+    "start_node": 38,
+    "end_node": 39,
+    "length_m": 150.0,
+    "speed_kmh": 60,
+    "road_type": "primary",
+    "geometry": [[42.870456, 74.589456], [42.871567, 74.590567]]
+  },
+  {
+    "id": 34,
+    "start_node": 39,
+    "end_node": 40,
+    "length_m": 150.0,
+    "speed_kmh": 60,
+    "road_type": "primary",
+    "geometry": [[42.871567, 74.590567], [42.872678, 74.591678]]
+  },
+  {
+    "id": 35,
+    "start_node": 40,
+    "end_node": 41,
+    "length_m": 150.0,
+    "speed_kmh": 60,
+    "road_type": "primary",
+    "geometry": [[42.872678, 74.591678], [42.873789, 74.592789]]
+  },
+  {
+    "id": 36,
+    "start_node": 41,
+    "end_node": 42,
+    "length_m": 150.0,
+    "speed_kmh": 60,
+    "road_type": "primary",
+    "geometry": [[42.873789, 74.592789], [42.874890, 74.593890]]
+  },
+  {
+    "id": 37,
+    "start_node": 42,
+    "end_node": 43,
+    "length_m": 150.0,
+    "speed_kmh": 60,
+    "road_type": "primary",
+    "geometry": [[42.874890, 74.593890], [42.875901, 74.594901]]
+  },
+  {
+    "id": 38,
+    "start_node": 43,
+    "end_node": 44,
+    "length_m": 20.0,
+    "speed_kmh": 30,
+    "road_type": "residential",
+    "geometry": [[42.875901, 74.594901], [42.876012, 74.595012]]
+  },
+  {
+    "id": 39,
+    "start_node": 44,
+    "end_node": 45,
+    "length_m": 150.0,
+    "speed_kmh": 30,
+    "road_type": "residential",
+    "geometry": [[42.876012, 74.595012], [42.877123, 74.596123]]
+  },
+  {
+    "id": 40,
+    "start_node": 45,
+    "end_node": 46,
+    "length_m": 150.0,
+    "speed_kmh": 30,
+    "road_type": "residential",
+    "geometry": [[42.877123, 74.596123], [42.878234, 74.597234]]
+  },
+  {
+    "id": 41,
+    "start_node": 46,
+    "end_node": 47,
+    "length_m": 150.0,
+    "speed_kmh": 30,
+    "road_type": "residential",
+    "geometry": [[42.878234, 74.597234], [42.879345, 74.598345]]
+  },
+  {
+    "id": 42,
+    "start_node": 48,
+    "end_node": 49,
+    "length_m": 150.0,
+    "speed_kmh": 50,
+    "road_type": "primary",
+    "geometry": [[42.865456, 74.599456], [42.866567, 74.600567]]
+  },
+  {
+    "id": 43,
+    "start_node": 49,
+    "end_node": 50,
+    "length_m": 150.0,
+    "speed_kmh": 50,
+    "road_type": "primary",
+    "geometry": [[42.866567, 74.600567], [42.867678, 74.601678]]
+  },
+  {
+    "id": 44,
+    "start_node": 50,
+    "end_node": 51,
+    "length_m": 150.0,
+    "speed_kmh": 50,
+    "road_type": "primary",
+    "geometry": [[42.867678, 74.601678], [42.868789, 74.602789]]
+  },
+  {
+    "id": 45,
+    "start_node": 51,
+    "end_node": 52,
+    "length_m": 150.0,
+    "speed_kmh": 50,
+    "road_type": "primary",
+    "geometry": [[42.868789, 74.602789], [42.869890, 74.603890]]
+  },
+  {
+    "id": 46,
+    "start_node": 52,
+    "end_node": 53,
+    "length_m": 150.0,
+    "speed_kmh": 50,
+    "road_type": "primary",
+    "geometry": [[42.869890, 74.603890], [42.870901, 74.604901]]
+  },
+  {
+    "id": 47,
+    "start_node": 53,
+    "end_node": 54,
+    "length_m": 150.0,
+    "speed_kmh": 50,
+    "road_type": "primary",
+    "geometry": [[42.870901, 74.604901], [42.872012, 74.606012]]
+  },
+  {
+    "id": 48,
+    "start_node": 54,
+    "end_node": 55,
+    "length_m": 150.0,
+    "speed_kmh": 50,
+    "road_type": "primary",
+    "geometry": [[42.872012, 74.606012], [42.873123, 74.607123]]
+  },
+  {
+    "id": 49,
+    "start_node": 55,
+    "end_node": 56,
+    "length_m": 150.0,
+    "speed_kmh": 50,
+    "road_type": "primary",
+    "geometry": [[42.873123, 74.607123], [42.874234, 74.608234]]
+  },
+  {
+    "id": 50,
+    "start_node": 56,
+    "end_node": 57,
+    "length_m": 150.0,
+    "speed_kmh": 50,
+    "road_type": "primary",
+    "geometry": [[42.874234, 74.608234], [42.875345, 74.609345]]
+  }
+];
+
+    const keyPointsData = [
+  {
+    "name": "Point_1_hospital",
+    "lat": 42.871234,
+    "lon": 74.601234,
+    "type": "hospital"
+  },
+  {
+    "name": "Point_2_ambulance_station",
+    "lat": 42.865123,
+    "lon": 74.585123,
+    "type": "ambulance_station"
+  },
+  {
+    "name": "Point_3_hospital",
+    "lat": 42.878901,
+    "lon": 74.618901,
+    "type": "hospital"
+  },
+  {
+    "name": "Point_4_call_point",
+    "lat": 42.873456,
+    "lon": 74.613456,
+    "type": "call_point"
+  },
+  {
+    "name": "Point_5_call_point",
+    "lat": 42.867123,
+    "lon": 74.586123,
+    "type": "call_point"
+  },
+  {
+    "name": "Point_6_call_point",
+    "lat": 42.875901,
+    "lon": 74.594901,
+    "type": "call_point"
+  }
+];
+
+    const trafficData = [
+  {
+    "edge_id": 1,
+    "traffic_speed_kmh": 7,
+    "severity": "high"
+  },
+  {
+    "edge_id": 4,
+    "traffic_speed_kmh": 9,
+    "severity": "medium"
+  },
+  {
+    "edge_id": 10,
+    "traffic_speed_kmh": 6,
+    "severity": "high"
+  },
+  {
+    "edge_id": 15,
+    "traffic_speed_kmh": 8,
+    "severity": "medium"
+  },
+  {
+    "edge_id": 20,
+    "traffic_speed_kmh": 5,
+    "severity": "high"
+  },
+  {
+    "edge_id": 25,
+    "traffic_speed_kmh": 10,
+    "severity": "medium"
+  },
+  {
+    "edge_id": 30,
+    "traffic_speed_kmh": 6,
+    "severity": "high"
+  },
+  {
+    "edge_id": 35,
+    "traffic_speed_kmh": 9,
+    "severity": "medium"
+  },
+  {
+    "edge_id": 40,
+    "traffic_speed_kmh": 7,
+    "severity": "medium"
+  },
+  {
+    "edge_id": 45,
+    "traffic_speed_kmh": 5,
+    "severity": "high"
+  },
+  {
+    "edge_id": 50,
+    "traffic_speed_kmh": 8,
+    "severity": "medium"
+  }
+];
+
+    // =========================================================================
+    // MAP LOGIC
+    // =========================================================================
+
+    // Center Map (Approximate center of generated nodes)
+    const map = L.map('map').setView([42.872, 74.600], 14);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // 1. Draw Edges
+    // Create a map for quick traffic lookup
+    const trafficMap = {};
+    trafficData.forEach(t => trafficMap[t.edge_id] = t);
+
+    edgesData.forEach(edge => {
+        let color = '#3388ff';
+        let weight = 3;
+        let opacity = 0.7;
+
+        // Base styling by road type
+        if (edge.road_type === 'primary') {
+            color = 'red';
+            weight = 5;
+        } else if (edge.road_type === 'secondary') {
+            color = 'orange';
+            weight = 4;
+        } else {
+            color = '#999';
+            weight = 2;
+        }
+
+        // Apply visual logic for active traffic
+        const traffic = trafficMap[edge.id];
+        let popupContent = `
+            <b>Edge ID: ${edge.id}</b><br>
+            Type: ${edge.road_type}<br>
+            Length: ${edge.length_m}m<br>
+            Base Speed: ${edge.speed_kmh} km/h
+        `;
+
+        // If traffic event, draw an OVERLAY line (or change color, but we might want to see road type too)
+        // Here we'll just overlay a thicker translucent line for jam
+        
+        L.polyline(edge.geometry, {
+            color: color,
+            weight: weight,
+            opacity: opacity
+        }).addTo(map).bindPopup(popupContent);
+
+        if (traffic) {
+            let jamColor = traffic.severity === 'high' ? '#ff0000' : '#ffaa00';
+            L.polyline(edge.geometry, {
+                color: jamColor,
+                weight: weight + 4,
+                opacity: 0.5,
+                lineCap: 'round' // Make it look like a "glow"
+            }).addTo(map).bindPopup(popupContent + `<br><b style="color:red">TRAFFIC: ${traffic.severity} (${traffic.traffic_speed_kmh} km/h)</b>`);
+        }
+    });
+
+    // 2. Draw Key Points
+    keyPointsData.forEach(kp => {
+        let color = 'blue';
+        if (kp.type === 'ambulance_station') color = 'green';
+        if (kp.type === 'call_point') color = 'purple';
+        
+        const marker = L.circleMarker([kp.lat, kp.lon], {
+            radius: 8,
+            fillColor: color,
+            color: "#fff",
+            weight: 1,
+            opacity: 1,
+            fillOpacity: 0.8
+        }).addTo(map);
+
+        marker.bindPopup(`<b>${kp.name}</b><br>Type: ${kp.type}`);
+    });
+
+    // 3. Update stats
+    document.getElementById('stats').innerHTML = `
+        Nodes: ${nodesData.length}<br>
+        Edges: ${edgesData.length}<br>
+        Traffic Events: ${trafficData.length}<br>
+        Key Points: ${keyPointsData.length}
+    `;
+
+</script>
+</body>
+</html>
